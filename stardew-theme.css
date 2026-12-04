@@ -1,0 +1,2046 @@
+/* ==========================================================================
+   Stardew Valley Immersive Theme for Personal Bill Ledger
+   Pure visual & interaction skin — zero business logic altered.
+   ========================================================================== */
+
+:root {
+  --sv-wood-dark: #5B2B15;
+  --sv-wood-mid: #B85A14;
+  --sv-wood-warm: #DC7B05;
+  --sv-wood-hi: #FFD37E;
+  --sv-wood-inner: #8F4210;
+  --sv-parchment: #FBE0A8;
+  --sv-parchment-light: #FFF0CB;
+  --sv-parchment-deep: #F0C478;
+  --sv-ink: #3E1C09;
+  --sv-sub: #7D4C22;
+  --sv-line: #D4A15C;
+  --sv-green: #267D28;
+  --sv-green-bright: #55C938;
+  --sv-red: #C8281D;
+  --sv-gold: #E5A00D;
+  --sv-iridium: #7E30B8;
+  --bg: transparent;
+  --card: #FBE0A8;
+  --ink: #3E1C09;
+  --sub: #7D4C22;
+  --line: #D4A15C;
+  --green: #267D28;
+  --accent: #B85A14;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  color: var(--sv-ink);
+  font: 15px/1.55 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  background-color: #63B5F7;
+  position: relative;
+}
+
+/* Global pixel art crisp rendering */
+.px-icon,
+.sv-px {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.sv-img-fb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sv-g-fb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: #F6C324;
+  color: #5B2B15;
+  border: 2px solid #5B2B15;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+/* ==========================================================================
+   1. Fullscreen Stardew Title Screen Scenery (Sky, Mountains, Drifting Clouds)
+   ========================================================================== */
+.sv-scenery {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #4B9CE8 0%, #7CC4FB 45%, #B8E3FF 72%, #55A847 100%);
+}
+
+.sv-panorama {
+  position: absolute;
+  inset: 0;
+  background: url('public/stardew/bg/panorama.png') center bottom / cover no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Extra lush mountain repeat strip anchored at bottom on tall portrait mobile viewports */
+.sv-mountains-floor {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22vh;
+  min-height: 130px;
+  background: url('public/stardew/bg/mountains.png') center bottom / auto 100% repeat-x;
+  image-rendering: pixelated;
+  opacity: 0.94;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .sv-mountains-floor {
+    display: block;
+  }
+}
+
+.sv-cloud {
+  position: absolute;
+  image-rendering: pixelated;
+  opacity: 0.92;
+  will-change: transform;
+}
+
+.sv-cloud-a {
+  top: 4%;
+  left: -180px;
+  width: 170px;
+  animation: svCloudDrift 52s linear infinite;
+}
+
+.sv-cloud-b {
+  top: 13%;
+  left: -120px;
+  width: 110px;
+  opacity: 0.85;
+  animation: svCloudDrift 38s linear -14s infinite;
+}
+
+.sv-cloud-c {
+  top: 22%;
+  left: -240px;
+  width: 240px;
+  opacity: 0.72;
+  animation: svCloudDrift 74s linear -36s infinite;
+}
+
+.sv-bird {
+  position: absolute;
+  top: 9%;
+  left: -60px;
+  width: 44px;
+  image-rendering: pixelated;
+  opacity: 0.9;
+  animation: svBirdGlide 28s linear -6s infinite;
+}
+
+@keyframes svCloudDrift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(100vw + 340px)); }
+}
+
+@keyframes svBirdGlide {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(30vw, -12px); }
+  50%  { transform: translate(60vw, 6px); }
+  75%  { transform: translate(90vw, -10px); }
+  100% { transform: translate(calc(100vw + 120px), 2px); }
+}
+
+/* ==========================================================================
+   2. App Container Shell
+   ========================================================================== */
+#app {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 444px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: transparent;
+  padding: 10px 0 104px;
+  overflow-x: hidden;
+}
+
+@media (min-width: 520px) {
+  #app {
+    padding-top: 18px;
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   3. Reusable Nine-Slice Stardew Wooden Panel & Wooden Plaque
+   ========================================================================== */
+.sv-wood-box,
+.card,
+.list,
+.res,
+.stat-box,
+.kcard {
+  background: linear-gradient(180deg, #FEE7B5 0%, #F9D89C 65%, #F2C77E 100%);
+  border: 3px solid var(--sv-wood-dark);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 3px var(--sv-wood-warm),
+    inset 0 0 0 5px var(--sv-wood-inner),
+    inset 0 0 0 7px #FFE8B9,
+    0 5px 0 rgba(62, 24, 8, 0.38),
+    0 8px 18px rgba(36, 16, 5, 0.22);
+}
+
+/* ==========================================================================
+   4. Top Stardew Wooden Title Plaque (with Leaves, Rivets, Junimo & Audio)
+   ========================================================================== */
+.top {
+  position: relative;
+  margin: 4px 14px 12px;
+  padding: 10px 14px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(130, 56, 12, 0.14) 0px,
+      rgba(130, 56, 12, 0.14) 2px,
+      transparent 2px,
+      transparent 13px
+    ),
+    linear-gradient(180deg, #E89A38 0%, #D47A1E 52%, #B85C12 100%);
+  border: 3px solid var(--sv-wood-dark);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 3px 0 #FFD37E,
+    inset 0 -3px 0 #8E3F0C,
+    inset 3px 0 0 #EFA445,
+    inset -3px 0 0 #9D4710,
+    0 5px 0 rgba(59, 23, 7, 0.42);
+}
+
+/* Corner wooden plaque iron rivets */
+.top::before,
+.top::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #5B2B15;
+  box-shadow:
+    1px 1px 0 #FFD37E,
+    0 34px 0 #5B2B15;
+  pointer-events: none;
+  opacity: 0.72;
+}
+.top::before { left: 6px; top: 6px; }
+.top::after  { right: 6px; top: 6px; }
+
+.sv-title-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.sv-leaf-tl {
+  position: absolute;
+  top: -12px;
+  left: -10px;
+  width: 26px;
+  height: 26px;
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(1px 2px 0 rgba(59, 23, 7, 0.45));
+}
+
+.sv-leaf-br {
+  position: absolute;
+  bottom: -10px;
+  right: 44px;
+  width: 22px;
+  height: 22px;
+  transform: rotate(155deg);
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(1px 1px 0 rgba(59, 23, 7, 0.4));
+}
+
+.top h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #FFF4D2;
+  text-shadow:
+    2px 2px 0 #5B2B15,
+    -1px -1px 0 #5B2B15,
+    1px -1px 0 #5B2B15,
+    -1px 1px 0 #5B2B15,
+    0 3px 0 #3A1606;
+  white-space: nowrap;
+}
+
+.top .sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #FFF2C8;
+  background: rgba(91, 43, 21, 0.42);
+  border: 2px solid #5B2B15;
+  border-radius: 3px;
+  padding: 2px 8px;
+  text-shadow: 1px 1px 0 #3E1C09;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sv-title-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 3;
+}
+
+/* Adorable hopping Junimo mascot perched on Title Plaque */
+.sv-junimo-mascot {
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  animation: svJunimoBob 1.7s ease-in-out infinite;
+  filter: drop-shadow(0 2px 0 rgba(59, 23, 7, 0.45));
+  transition: transform 0.1s;
+}
+
+.sv-junimo-mascot.is-jumping {
+  animation: svJunimoJump 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1, svJunimoBob 1.7s ease-in-out 0.5s infinite;
+}
+
+@keyframes svJunimoBob {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  45%      { transform: translateY(-4px) scaleY(1.06); }
+  55%      { transform: translateY(-4px) scaleY(1.04); }
+  90%      { transform: translateY(0) scaleY(0.95); }
+}
+
+@keyframes svJunimoJump {
+  0%   { transform: translateY(0) scale(1); }
+  40%  { transform: translateY(-16px) scale(1.15) rotate(-8deg); }
+  75%  { transform: translateY(2px) scale(1.06, 0.9); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Top-right Music Note Mute Switch */
+.sv-mute-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid var(--sv-wood-dark);
+  border-radius: 3px;
+  background: url('public/stardew/ui/btn-wood.png') center / 100% 100% no-repeat, #F9D89C;
+  box-shadow: 0 2px 0 #5B2B15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  transition: transform 0.08s;
+}
+
+.sv-mute-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.sv-mute-btn.is-muted {
+  filter: saturate(0.75) brightness(0.94);
+}
+
+.sv-mute-icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* Floating mute toggle on Queue view (which has .qhead instead of .top) */
+.qhead .sv-mute-btn {
+  width: 30px;
+  height: 30px;
+}
+.qhead .sv-mute-icon {
+  width: 19px;
+  height: 19px;
+}
+
+/* Gold G inline icon */
+.sv-g-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: -2px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.sv-g-icon.lg {
+  width: 26px;
+  height: 26px;
+  vertical-align: -3px;
+}
+
+.sv-g-icon.sm {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+
+/* ==========================================================================
+   5. Home Page: Gold HUD, Shipping Bin Button, Help Wanted Bulletin Board
+   ========================================================================== */
+.hero {
+  margin: 0 14px 12px;
+  padding: 14px 16px 14px;
+  background: linear-gradient(180deg, #FEE7B5 0%, #F9D89C 65%, #F2C77E 100%);
+  border: 3px solid var(--sv-wood-dark);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 3px var(--sv-wood-warm),
+    inset 0 0 0 5px var(--sv-wood-inner),
+    inset 0 0 0 7px #FFE8B9,
+    0 5px 0 rgba(62, 24, 8, 0.36);
+}
+
+.sv-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.hero .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sv-wood-dark);
+  letter-spacing: 0.08em;
+}
+
+.sv-season-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4D2A0D;
+  background: #FFEBBF;
+  border: 2px solid #B56922;
+  border-radius: 3px;
+  padding: 1px 7px;
+}
+
+/* Authentic Stardew Gold HUD Trough */
+.sv-gold-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #FFF1CC;
+  border: 3px solid #8A4512;
+  border-radius: 3px;
+  padding: 8px 12px;
+  box-shadow:
+    inset 0 3px 0 rgba(138, 69, 18, 0.2),
+    0 2px 0 #FFF3D4;
+}
+
+.hero .big {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-top: 0;
+  color: var(--sv-ink);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 1px 1px 0 #FFF8E3;
+  line-height: 1.15;
+}
+
+.sv-gold-hud-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero .row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--sv-sub);
+}
+
+.hero .row > span {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(255, 244, 212, 0.72);
+  border: 2px solid #C98B42;
+  border-radius: 3px;
+  padding: 5px 8px;
+  font-weight: 600;
+}
+
+.hero .row b {
+  color: var(--sv-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero .row #homeIncome {
+  color: var(--sv-green);
+}
+
+/* Primary Buttons (Shipping Bin wooden plank style) */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: calc(100% - 28px);
+  margin: 0 14px;
+  padding: 13px 16px;
+  border: 3px solid var(--sv-wood-dark);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(91, 43, 21, 0.1) 0px,
+      rgba(91, 43, 21, 0.1) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(180deg, #E7922E 0%, #C86C16 58%, #A64F0E 100%);
+  color: #FFF6DC;
+  font-size: 15.5px;
+  font-weight: 800;
+  font-family: inherit;
+  letter-spacing: 0.05em;
+  text-shadow: 1px 2px 0 #5B2B15;
+  cursor: pointer;
+  box-shadow:
+    inset 0 3px 0 #FFD584,
+    inset 0 -3px 0 #7E360A,
+    0 4px 0 #471F0C;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.btn:hover {
+  filter: brightness(1.05);
+}
+
+.btn:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 0 #FFD584,
+    0 1px 0 #471F0C;
+}
+
+.btn.ghost {
+  background: linear-gradient(180deg, #FFF0C8 0%, #F4CE88 100%);
+  color: var(--sv-ink);
+  text-shadow: 0 1px 0 #FFF8E3;
+  box-shadow:
+    inset 0 2px 0 #FFF9E6,
+    inset 0 -2px 0 #CA8E44,
+    0 3px 0 #5B2B15;
+}
+
+.sv-ship-icon {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 2px 0 rgba(59, 23, 7, 0.5));
+}
+
+.sv-btn-sub {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(91, 43, 21, 0.35);
+  border: 1px solid rgba(255, 224, 156, 0.45);
+  border-radius: 3px;
+  padding: 1px 6px;
+  letter-spacing: 0;
+}
+
+/* Pierre's Help Wanted Bulletin Board CTA */
+.queue-cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 14px 4px;
+  padding: 11px 12px;
+  cursor: pointer;
+  /* Dark oak wooden bulletin board backing */
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #592B11 0px,
+      #592B11 2px,
+      #7C411B 2px,
+      #7C411B 14px
+    );
+  border: 3px solid #3B1A08;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 2px 0 #9D5829,
+    inset 0 -3px 0 #441E0A,
+    0 5px 0 rgba(59, 23, 7, 0.42);
+  transition: transform 0.08s;
+}
+
+.queue-cta:active {
+  transform: translateY(2px);
+}
+
+/* Torn Help Wanted parchment note pinned on top of the dark board */
+.sv-hw-note {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: relative;
+  background: linear-gradient(180deg, #FFF5D6 0%, #FBE4AF 100%);
+  border: 2px solid #5B2B15;
+  border-radius: 2px;
+  padding: 10px 12px 10px 14px;
+  box-shadow: 2px 3px 0 rgba(42, 16, 4, 0.48);
+}
+
+/* Top two blue-grey steel push-pins from Billboard.png */
+.sv-hw-note::before,
+.sv-hw-note::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #A7BCC8 0%, #587182 55%, #2C3D49 100%);
+  border: 2px solid #25150C;
+}
+.sv-hw-note::before { left: 12px; }
+.sv-hw-note::after  { right: 12px; }
+
+.sv-hw-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.sv-excl-wrap {
+  width: 34px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFF0BE;
+  border: 2px solid #B8681C;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.sv-excl-icon {
+  width: 13px;
+  height: 30px;
+  animation: svExclBounce 0.9s ease-in-out infinite;
+  filter: drop-shadow(0 2px 0 rgba(91, 43, 21, 0.45));
+}
+
+@keyframes svExclBounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+.sv-hw-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #A04E12;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.queue-cta .sv-hw-main {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.queue-cta .n {
+  font-size: 24px;
+  font-weight: 900;
+  color: #B8271B;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.queue-cta .t {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--sv-ink);
+}
+
+.queue-cta .go {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #FFF6DC;
+  background: linear-gradient(180deg, #5BB838 0%, #378B22 100%);
+  border: 2px solid #264B18;
+  border-radius: 3px;
+  padding: 6px 10px;
+  text-shadow: 1px 1px 0 #1E4412;
+  box-shadow: inset 0 2px 0 #8DE667, 0 2px 0 #264B18;
+  white-space: nowrap;
+}
+
+.queue-cta .go img {
+  width: 14px;
+  height: 13px;
+}
+
+/* Section Titles (Rustic Wooden Ribbon Pill) */
+.section-title {
+  margin: 16px 14px 8px;
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #FFF4D2;
+  background: linear-gradient(180deg, #A35521 0%, #7C3B14 100%);
+  border: 2px solid var(--sv-wood-dark);
+  border-radius: 3px;
+  text-shadow: 1px 1px 0 #3E1C09;
+  box-shadow: inset 0 2px 0 #CA7A3E, 0 3px 0 rgba(59, 23, 7, 0.32);
+}
+
+.clearf {
+  color: #FFE49E;
+  font-size: 11.5px;
+  letter-spacing: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ==========================================================================
+   6. Lists, Ledger Rows & Strikethrough Preservation
+   ========================================================================== */
+.card {
+  padding: 14px 16px;
+  margin: 10px 14px;
+}
+
+.list {
+  margin: 0 14px;
+  overflow: hidden;
+  padding: 6px 8px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-bottom: 2px dashed rgba(154, 96, 38, 0.35);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+/* Mini Stardew inventory slot on each ledger / stats row */
+.sv-item-slot {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: url('public/stardew/ui/slot.png') center / 100% 100% no-repeat, #E8B872;
+  image-rendering: pixelated;
+  border-radius: 2px;
+}
+
+.sv-item-slot.is-muted-slot {
+  filter: grayscale(0.75) opacity(0.75);
+}
+
+.sv-item-slot img {
+  width: 28px;
+  height: 28px;
+}
+
+.item .l {
+  flex: 1;
+  min-width: 0;
+}
+
+.item .m {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sv-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item .d {
+  font-size: 11.5px;
+  color: var(--sv-sub);
+  margin-top: 2px;
+}
+
+.item .a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.a.exp {
+  color: var(--sv-ink);
+}
+
+.a.inc {
+  color: var(--sv-green);
+}
+
+/* Strictly preserve original excluded strikethrough visual logic! */
+.a.mut {
+  color: #9A7853;
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.item-del {
+  flex: none;
+  border: 2px solid #9E5E2A;
+  border-radius: 3px;
+  background: #FFF0CB;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8B3516;
+  cursor: pointer;
+}
+
+.item-del:active {
+  background: #C8281D;
+  color: #fff;
+  border-color: #5B2B15;
+}
+
+.item.del-confirm .m {
+  color: #B3261E;
+}
+
+.del-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mini {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 3px;
+  border: 2px solid var(--sv-wood-dark);
+  background: #FFF0C8;
+  color: var(--sv-ink);
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--sv-wood-dark);
+}
+
+.mini.danger {
+  background: #C8281D;
+  border-color: #5B2B15;
+  color: #FFF4DF;
+}
+
+.empty {
+  text-align: center;
+  color: var(--sv-sub);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 36px 20px;
+  line-height: 1.85;
+  margin: 0 14px;
+  background: linear-gradient(180deg, #FEE7B5 0%, #F9D89C 100%);
+  border: 3px solid var(--sv-wood-dark);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 3px var(--sv-wood-warm),
+    inset 0 0 0 5px var(--sv-wood-inner),
+    0 4px 0 rgba(62, 24, 8, 0.34);
+}
+
+.card .empty,
+.pie-wrap .empty {
+  margin: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.note-sm {
+  font-size: 12px;
+  font-weight: 700;
+  color: #FFF4D2;
+  text-align: center;
+  margin: 10px 20px;
+  text-shadow: 1px 1px 0 #3E1C09;
+}
+
+/* ==========================================================================
+   7. Import Result Panel
+   ========================================================================== */
+.res {
+  margin: 10px 14px 14px;
+  padding: 16px 18px;
+}
+
+.res .line {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 9px 0;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 2px dashed rgba(154, 96, 38, 0.35);
+}
+
+.res .line:last-child {
+  border-bottom: none;
+}
+
+.res .line b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--sv-ink);
+}
+
+.res .ok { color: var(--sv-green); }
+.res .warn { color: #B85A14; }
+.res .line .why {
+  display: block;
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--sv-sub);
+  line-height: 1.55;
+  margin-top: 3px;
+  max-width: 245px;
+}
+
+/* ==========================================================================
+   8. Queue Approval Page: Energy Bar (E), Quality Star Badges, Card Fly-out
+   ========================================================================== */
+#view-queue {
+  min-height: calc(100vh - 114px);
+  display: flex;
+  flex-direction: column;
+}
+
+.qhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 14px 8px;
+  padding: 9px 12px;
+  background: linear-gradient(180deg, #E29232 0%, #B85C12 100%);
+  border: 3px solid var(--sv-wood-dark);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 2px 0 #FFD37E,
+    inset 0 -2px 0 #80370B,
+    0 4px 0 rgba(59, 23, 7, 0.38);
+}
+
+.qhead .x {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  color: #FFF4D2;
+  text-shadow: 1px 1px 0 #4A1F0A;
+  padding: 3px 6px;
+}
+
+.qhead .qh-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qhead .undo {
+  background: linear-gradient(180deg, #FFF0C8 0%, #F2C880 100%);
+  border: 2px solid var(--sv-wood-dark);
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--sv-ink);
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 2px 0 #4E220D;
+  transition: opacity 0.15s, transform 0.08s;
+}
+
+.qhead .undo:active {
+  transform: translateY(1px);
+}
+
+.qhead .undo:disabled {
+  opacity: 0.42;
+  cursor: default;
+  transform: none;
+}
+
+.qhead .c {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #FFF4D2;
+  background: rgba(62, 28, 9, 0.45);
+  border: 2px solid #5B2B15;
+  border-radius: 3px;
+  padding: 3px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Authentic Stardew Green Energy Bar with Official Golden 'E' Badge */
+.sv-energy-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px 4px;
+  padding: 6px 10px;
+  background: linear-gradient(180deg, #FBE0A8 0%, #EFC074 100%);
+  border: 3px solid var(--sv-wood-dark);
+  border-radius: 4px;
+  box-shadow: inset 0 2px 0 #FFF1CD, 0 3px 0 rgba(59, 23, 7, 0.32);
+}
+
+.sv-energy-e {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 0 #3E1C09);
+}
+
+.bar {
+  flex: 1;
+  height: 16px;
+  background: #3F1E0E;
+  margin: 0;
+  border: 2px solid #5B2B15;
+  border-radius: 2px;
+  padding: 2px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(180deg, #9CF553 0%, #4ECF2E 42%, #2B9B1E 100%);
+  border-radius: 1px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage {
+  position: relative;
+  padding: 14px 14px 10px;
+  flex: 0 0 auto;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+}
+
+.stage > .kcard {
+  width: 100%;
+}
+
+.kcard {
+  padding: 18px 18px 18px;
+  animation: svCardIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes svCardIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Visual-only departing ghost card animations */
+.sv-ghost-card.sv-fly-confirm {
+  animation: svFlyConfirm 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+.sv-ghost-card.sv-fly-exclude {
+  animation: svFlyExclude 0.32s ease-in forwards;
+}
+.sv-ghost-card.sv-fly-defer {
+  animation: svFlyDefer 0.3s ease-out forwards;
+}
+
+@keyframes svFlyConfirm {
+  0%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(80px, -90px) rotate(8deg) scale(0.86); }
+}
+@keyframes svFlyExclude {
+  0%   { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-110px, 30px) rotate(-10deg) scale(0.9); }
+}
+@keyframes svFlyDefer {
+  0%   { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 0; transform: translate(0, 50px) scale(0.92); }
+}
+
+.kc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sv-sub);
+  letter-spacing: 0.03em;
+}
+
+.kc-head .src {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #FFF4D2;
+  border: 2px solid var(--sv-wood-dark);
+  background: linear-gradient(180deg, #4B9A3A 0%, #327426 100%);
+  border-radius: 3px;
+  padding: 1px 7px;
+  text-shadow: 1px 1px 0 #1F4418;
+}
+
+.kc-head .src.is-alipay {
+  background: linear-gradient(180deg, #3D8CD9 0%, #2663A8 100%);
+}
+
+/* Gold / Iridium Quality Star Badge for "同商户 ×N" */
+.kc-head .same {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #5B2B15;
+  background: linear-gradient(180deg, #FFF3B0 0%, #F7CE5B 100%);
+  border: 2px solid #8A510A;
+  border-radius: 3px;
+  padding: 2px 8px;
+  box-shadow: 0 2px 0 rgba(91, 43, 21, 0.25);
+}
+
+.kc-head .same.is-iridium {
+  color: #FFF0FF;
+  background: linear-gradient(180deg, #B75BF0 0%, #7E2FB8 100%);
+  border-color: #46146D;
+  text-shadow: 1px 1px 0 #3C115E;
+}
+
+.sv-star-icon {
+  width: 15px;
+  height: 15px;
+  animation: svStarTwinkle 1.6s ease-in-out infinite;
+}
+
+@keyframes svStarTwinkle {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.18); }
+}
+
+.kc-who {
+  font-size: 22px;
+  font-weight: 800;
+  margin-top: 14px;
+  line-height: 1.3;
+  color: var(--sv-ink);
+  word-break: break-word;
+  text-shadow: 0 1px 0 #FFF6DF;
+}
+
+.kc-sub {
+  font-size: 13px;
+  color: var(--sv-sub);
+  margin-top: 5px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.kc-amt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 36px;
+  font-weight: 900;
+  margin-top: 12px;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  color: var(--sv-ink);
+  background: #FFF2CF;
+  border: 2px solid #C68A3E;
+  border-radius: 3px;
+  padding: 8px 12px;
+  box-shadow: inset 0 2px 0 rgba(138, 69, 18, 0.16);
+}
+
+.kc-amt.inc {
+  color: var(--sv-green);
+}
+
+.kc-note {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8E4712;
+  background: rgba(255, 241, 198, 0.72);
+  border-left: 4px solid #DC7B05;
+  padding: 6px 10px;
+  margin-top: 10px;
+  line-height: 1.5;
+  border-radius: 2px;
+}
+
+/* Primary Confirm Action Button inside Card */
+.kc-main {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 3px solid #224A16;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #65CC3E 0%, #3E9F26 60%, #2C7E1B 100%);
+  color: #FFFCEB;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  text-shadow: 1px 2px 0 #1C4512;
+  box-shadow:
+    inset 0 3px 0 #A0F07A,
+    inset 0 -3px 0 #215F14,
+    0 4px 0 #1A3C11;
+  transition: transform 0.08s;
+}
+
+.kc-main:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 #A0F07A, 0 1px 0 #1A3C11;
+}
+
+.kc-main.is-pick {
+  border-color: var(--sv-wood-dark);
+  background: linear-gradient(180deg, #E89632 0%, #C76916 60%, #A44D0D 100%);
+  text-shadow: 1px 2px 0 #5B2B15;
+  box-shadow:
+    inset 0 3px 0 #FFD684,
+    inset 0 -3px 0 #7C350A,
+    0 4px 0 #471F0C;
+}
+
+.kc-main .k {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(24, 62, 16, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-weight: 700;
+  font-size: 13.5px;
+  margin-left: 4px;
+}
+
+.kc-main .sv-cat-img {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 1px 0 rgba(30, 50, 15, 0.55));
+}
+
+.acts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px 14px 8px;
+  flex: 0 0 auto;
+  margin-bottom: auto;
+}
+
+.acts button {
+  padding: 12px 4px;
+  border-radius: 4px;
+  border: 3px solid var(--sv-wood-dark);
+  background: linear-gradient(180deg, #FFF0C8 0%, #F2C982 100%);
+  color: var(--sv-ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 0 #FFF9E6,
+    inset 0 -2px 0 #C88C40,
+    0 3px 0 #4D210C;
+  transition: transform 0.08s;
+}
+
+.acts button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #4D210C;
+}
+
+.acts .primary {
+  background: linear-gradient(180deg, #65CC3E 0%, #379122 100%);
+  color: #FFFCEB;
+  border-color: #214B16;
+  text-shadow: 1px 1px 0 #1B4212;
+  font-size: 15px;
+}
+
+.acts .warn {
+  background: linear-gradient(180deg, #FBD1C6 0%, #EEAE9F 100%);
+  color: #8A1E16;
+  border-color: #6B1E17;
+  box-shadow: inset 0 2px 0 #FFE8E1, 0 3px 0 #5C1A13;
+}
+
+/* ==========================================================================
+   9. Stardew 2x6 Backpack Category Picker Sheet
+   ========================================================================== */
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(34, 16, 6, 0.56);
+  z-index: 40;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  max-width: 444px;
+  margin: 0 auto;
+  padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #FEE7B5 0%, #F9D89C 65%, #F0C276 100%);
+  border: 4px solid var(--sv-wood-dark);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  box-shadow:
+    inset 0 0 0 3px var(--sv-wood-warm),
+    inset 0 0 0 5px var(--sv-wood-inner),
+    inset 0 0 0 7px #FFE8B9,
+    0 -8px 28px rgba(34, 16, 6, 0.42);
+  animation: up 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+@media (min-width: 520px) {
+  .sheet {
+    bottom: 16px;
+    border-bottom: 4px solid var(--sv-wood-dark);
+    border-radius: 6px;
+  }
+}
+
+@keyframes up {
+  from { transform: translateY(28px); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+.sv-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.sv-sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sv-sheet-title img {
+  width: 26px;
+  height: 26px;
+}
+
+.sheet h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--sv-ink);
+  line-height: 1.4;
+}
+
+.sv-sheet-close {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sv-sheet-close img {
+  width: 26px;
+  height: 26px;
+}
+
+.sheet .hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sv-sub);
+  margin-bottom: 12px;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field .lb {
+  font-size: 12px;
+  font-weight: 800;
+  color: #6B3612;
+  margin-bottom: 6px;
+  letter-spacing: 0.06em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip {
+  padding: 7px 12px;
+  border-radius: 3px;
+  border: 2px solid var(--sv-wood-dark);
+  background: linear-gradient(180deg, #FFF2CF 0%, #F3CA83 100%);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--sv-ink);
+  box-shadow: inset 0 2px 0 #FFF9E6, 0 2px 0 #5B2B15;
+  white-space: nowrap;
+}
+
+.chip.on {
+  background: linear-gradient(180deg, #E28524 0%, #B85610 100%);
+  color: #FFF7DF;
+  border-color: #4D210B;
+  text-shadow: 1px 1px 0 #4D210B;
+  box-shadow: inset 0 2px 0 #FFCC73, 0 2px 0 #3E1A08;
+}
+
+/* 2x6 Backpack Inventory Grid for 12 Expense Categories */
+#catChips.sv-backpack-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  padding: 8px;
+  background: #C98A42;
+  border: 3px solid var(--sv-wood-dark);
+  border-radius: 4px;
+  box-shadow: inset 0 2px 4px rgba(68, 30, 10, 0.35);
+}
+
+#catChips.sv-backpack-grid.is-income {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.sv-inv-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 2px 5px;
+  min-height: 64px;
+  border: none;
+  background: url('public/stardew/ui/slot.png') center / 100% 100% no-repeat, #F4CA85;
+  image-rendering: pixelated;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.08s;
+}
+
+.sv-inv-slot:active {
+  transform: scale(0.94);
+}
+
+.sv-inv-slot img {
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(59, 23, 7, 0.35));
+}
+
+.sv-inv-slot .sv-slot-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--sv-ink);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 0 rgba(255, 245, 214, 0.85);
+  white-space: nowrap;
+}
+
+/* Red Stardew selection highlight overlay */
+.sv-inv-slot.on {
+  transform: scale(1.05);
+  z-index: 2;
+}
+
+.sv-inv-slot.on::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: url('public/stardew/ui/slot-red.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(210, 32, 24, 0.3);
+}
+
+.sv-inv-slot.on .sv-slot-lbl {
+  color: #B41D15;
+}
+
+.bulk {
+  margin: -2px 0 12px;
+  padding: 9px 11px;
+  border: 2px solid #C2833A;
+  border-radius: 3px;
+  background: #FFF3D4;
+}
+
+.bulk label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sv-ink);
+  cursor: pointer;
+}
+
+.bulk input {
+  width: 17px;
+  height: 17px;
+  accent-color: #2E8B2D;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   10. Ledger Filter Bar
+   ========================================================================== */
+#ledgerFilters {
+  display: flex;
+  gap: 6px;
+  padding: 2px 14px 10px !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#ledgerFilters::-webkit-scrollbar { display: none; }
+
+/* ==========================================================================
+   11. Stats Page: Period Switch, Wooden Arrows, Stardew Charts
+   ========================================================================== */
+#view-stats .top {
+  align-items: center;
+}
+
+.seg {
+  display: flex;
+  gap: 2px;
+  background: #5B2B15;
+  border: 2px solid #3D1A0A;
+  border-radius: 3px;
+  padding: 2px;
+}
+
+.seg button {
+  border: none;
+  background: transparent;
+  color: #F6D8A4;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.seg button.on {
+  background: linear-gradient(180deg, #FFF1C9 0%, #F4C97E 100%);
+  color: var(--sv-ink);
+  box-shadow: inset 0 1px 0 #FFFDF2;
+}
+
+.periodbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 14px 4px;
+  padding: 6px 10px;
+  background: linear-gradient(180deg, #FEE7B5 0%, #F4C97E 100%);
+  border: 3px solid var(--sv-wood-dark);
+  border-radius: 4px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--sv-ink);
+  box-shadow: inset 0 2px 0 #FFF5DA, 0 3px 0 rgba(59, 23, 7, 0.3);
+}
+
+.pnav {
+  width: 30px;
+  height: 28px;
+  border: 2px solid var(--sv-wood-dark);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #FFF1CA 0%, #EAB868 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #5B2B15;
+}
+
+.pnav:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.pnav img {
+  width: 16px;
+  height: 15px;
+}
+
+.stat-row {
+  display: flex;
+  gap: 8px;
+  margin: 10px 14px;
+}
+
+.stat-box {
+  flex: 1;
+  padding: 10px 8px;
+  text-align: center;
+  min-width: 0;
+}
+
+.stat-box .k {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--sv-sub);
+}
+
+.stat-box .v {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 900;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sv-ink);
+  word-break: break-all;
+}
+
+#stIncome { color: var(--sv-green); }
+
+.pie-card {
+  padding: 14px 12px 10px;
+}
+
+.pie-wrap {
+  position: relative;
+  width: 214px;
+  height: 214px;
+  margin: 4px auto 8px;
+  background: radial-gradient(circle, #FFF3D4 48%, rgba(216, 164, 92, 0.25) 52%, transparent 72%);
+  border-radius: 50%;
+}
+
+.pie-wrap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 0 rgba(91, 43, 21, 0.28));
+}
+
+.pie-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  padding: 0 36px;
+}
+
+.pie-center .k {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--sv-sub);
+  letter-spacing: 0.04em;
+}
+
+.pie-center .v {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 18px;
+  font-weight: 900;
+  margin-top: 2px;
+  color: var(--sv-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.slice {
+  cursor: pointer;
+  transition: opacity 0.18s;
+}
+
+.slice.dim {
+  opacity: 0.22;
+}
+
+.legend {
+  margin-top: 6px;
+}
+
+.leg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px;
+  border-bottom: 2px dashed rgba(154, 96, 38, 0.3);
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.leg:last-child {
+  border-bottom: none;
+}
+
+.leg .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 2px solid #5B2B15;
+  flex: 0 0 auto;
+}
+
+.leg .sv-leg-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+
+.leg .nm {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sv-ink);
+}
+
+.leg .pc {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sv-sub);
+  width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.leg .vv {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 800;
+  min-width: 82px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.leg.on {
+  background: #FFF3D1;
+  outline: 2px solid #C8281D;
+}
+
+/* Pixel-style Daily/Monthly Trend Bars */
+.days {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 84px;
+  margin-top: 10px;
+  padding: 6px 6px 2px;
+  background: #FFF1CC;
+  border: 2px solid #B57630;
+  border-radius: 3px;
+  box-shadow: inset 0 2px 4px rgba(102, 50, 14, 0.16);
+}
+
+.days i {
+  flex: 1;
+  background: #DFC08A;
+  border-radius: 1px 1px 0 0;
+  min-height: 2px;
+}
+
+.days i.has {
+  background: linear-gradient(180deg, #6FD440 0%, #3E9E25 55%, #2B771A 100%);
+  border: 1px solid #245218;
+  border-bottom: none;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* ==========================================================================
+   12. Bottom 3-Slot Stardew Item Toolbar Navigation
+   ========================================================================== */
+.tabs {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: 416px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #E89A36 0%, #C76C18 65%, #9E4B0F 100%);
+  border: 3px solid var(--sv-wood-dark);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 3px 0 #FFD37E,
+    inset 0 -3px 0 #7C350A,
+    0 6px 0 rgba(48, 19, 6, 0.45),
+    0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+.tabs > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px 5px;
+  cursor: pointer;
+  background: url('public/stardew/ui/slot.png') center / 100% 100% no-repeat, #F4C87E;
+  image-rendering: pixelated;
+  border-radius: 2px;
+  transition: transform 0.08s;
+}
+
+.tabs > div:active {
+  transform: scale(0.95);
+}
+
+/* Hotbar shortcut numeral 1 / 2 / 3 */
+.tabs .sv-slot-num {
+  position: absolute;
+  top: 5px;
+  left: 9px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #7D4416;
+  line-height: 1;
+}
+
+.tabs .sv-tab-icon {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 1px 0 rgba(59, 23, 7, 0.35));
+}
+
+.tabs .sv-tab-lbl {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--sv-ink);
+  line-height: 1.1;
+}
+
+/* Official Red Selection Highlight Box */
+.tabs > div.on {
+  transform: translateY(-2px);
+}
+
+.tabs > div.on::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  background: url('public/stardew/ui/slot-red.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.tabs > div.on .sv-tab-lbl {
+  color: #B61D15;
+}
+
+/* ==========================================================================
+   13. Toast & Floating Pixel Gold FX (-XX G / +XX G)
+   ========================================================================== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 104px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #FEE7B5 0%, #F3C67A 100%);
+  color: var(--sv-ink);
+  border: 3px solid var(--sv-wood-dark);
+  box-shadow:
+    inset 0 0 0 2px var(--sv-wood-warm),
+    0 4px 0 rgba(48, 19, 6, 0.45);
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 4px;
+  z-index: 90;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast.on {
+  opacity: 1;
+}
+
+.sv-float-gold {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  z-index: 95;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 20px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  border-radius: 4px;
+  color: #FFE45E;
+  text-shadow:
+    2px 2px 0 #5B2B15,
+    -1px -1px 0 #5B2B15,
+    1px -1px 0 #5B2B15,
+    -1px 1px 0 #5B2B15;
+  animation: svFloatGold 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sv-float-gold.inc {
+  color: #8CF563;
+}
+
+.sv-float-coin {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 2px 0 #5B2B15);
+}
+
+@keyframes svFloatGold {
+  0%   { opacity: 0; transform: translate(-50%, -10%) scale(0.7); }
+  18%  { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
+  75%  { opacity: 1; transform: translate(-50%, -130%) scale(1.0); }
+  100% { opacity: 0; transform: translate(-50%, -175%) scale(0.95); }
+}
